@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DataForge · 数据治理平台可行性与潜力汇报</title>
+<style>
+  /* ============ Design Tokens（企业仪器风：石墨 + 翡翠） ============ */
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-alt: #f4f4f5;
+    --surface-hover: #f9fafb;
+
+    --sidebar-bg: #18181b;
+    --sidebar-text: #a1a1aa;
+    --sidebar-text-active: #fafafa;
+
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+
+    --text: #18181b;
+    --text-secondary: #52525b;
+    --text-tertiary: #71717a;
+
+    --accent: #047857;
+    --accent-hover: #065f46;
+    --accent-soft: #ecfdf5;
+    --accent-soft-border: #a7f3d0;
+
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --warning-border: #fde68a;
+
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+
+    --info: #1d4ed8;
+    --info-bg: #eff6ff;
+    --info-border: #bfdbfe;
+
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+
+    --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.06), 0 1px 2px rgba(24, 24, 27, 0.04);
+    --shadow-md: 0 4px 12px rgba(24, 24, 27, 0.06), 0 2px 4px rgba(24, 24, 27, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ Layout ============ */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    padding: 28px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .brand {
+    padding: 0 24px 24px;
+    border-bottom: 1px solid #27272a;
+    margin-bottom: 16px;
+  }
+  .brand-logo {
+    display: flex; align-items: center; gap: 10px;
+    color: var(--sidebar-text-active);
+    font-weight: 600; font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+  .brand-logo .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+  }
+  .brand-sub {
+    font-size: 11px; color: var(--text-tertiary);
+    margin-top: 6px; letter-spacing: 0.5px; text-transform: uppercase;
+  }
+
+  .nav { padding: 0 12px; }
+  .nav-section {
+    font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase;
+    color: #52525b; padding: 14px 12px 6px;
+  }
+  .nav a {
+    display: block; padding: 8px 12px;
+    color: var(--sidebar-text); text-decoration: none;
+    font-size: 13px; border-radius: var(--radius-sm);
+    transition: all .15s ease;
+  }
+  .nav a:hover { background: #27272a; color: var(--sidebar-text-active); }
+  .nav a .num {
+    display: inline-block; width: 22px; color: #52525b;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main {
+    flex: 1; min-width: 0;
+    padding: 56px 64px 80px;
+    max-width: 1200px;
+  }
+
+  /* ============ Typography ============ */
+  h1 {
+    font-size: 32px; line-height: 1.25; margin: 0 0 12px;
+    letter-spacing: -0.02em; font-weight: 700;
+  }
+  h2 {
+    font-size: 22px; line-height: 1.3; margin: 0 0 8px;
+    letter-spacing: -0.01em; font-weight: 650;
+    display: flex; align-items: baseline; gap: 14px;
+  }
+  h2 .h2-num {
+    font-size: 12px; color: var(--text-tertiary);
+    font-weight: 500; letter-spacing: 1px;
+    background: var(--surface-alt); padding: 3px 8px;
+    border-radius: 4px; font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    font-size: 16px; margin: 28px 0 10px;
+    font-weight: 600; color: var(--text);
+  }
+  p { margin: 0 0 12px; color: var(--text-secondary); }
+  .lede { color: var(--text-tertiary); font-size: 14px; max-width: 720px; }
+
+  section { margin-bottom: 72px; scroll-margin-top: 24px; }
+  section.cover { margin-bottom: 48px; }
+
+  /* ============ Cover ============ */
+  .cover-meta {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent-soft-border);
+    padding: 5px 12px; border-radius: 100px;
+    font-size: 12px; font-weight: 500;
+    margin-bottom: 18px;
+  }
+  .cover-meta .pulse {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(4, 120, 87, .5);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(4, 120, 87, .5); }
+    70%  { box-shadow: 0 0 0 8px rgba(4, 120, 87, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(4, 120, 87, 0); }
+  }
+  .cover-info {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    margin-top: 32px; overflow: hidden;
+  }
+  .cover-info-item { background: var(--surface); padding: 16px 20px; }
+  .cover-info-item .label {
+    font-size: 11px; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .cover-info-item .value {
+    font-size: 14px; color: var(--text); font-weight: 500;
+  }
+
+  /* ============ Cards ============ */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px;
+    box-shadow: var(--shadow-xs);
+  }
+  .card-grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1100px) {
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  .stat .stat-label {
+    font-size: 11.5px; color: var(--text-tertiary);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+  .stat .stat-value {
+    font-size: 28px; font-weight: 600; line-height: 1.1;
+    color: var(--text); font-variant-numeric: tabular-nums;
+  }
+  .stat .stat-value .unit {
+    font-size: 14px; color: var(--text-tertiary);
+    font-weight: 400; margin-left: 4px;
+  }
+  .stat .stat-foot {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px; color: var(--text-tertiary);
+  }
+  .stat .delta {
+    display: inline-block; padding: 1px 7px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+    background: var(--accent-soft); color: var(--accent);
+    margin-right: 6px;
+  }
+
+  /* ============ Section bar ============ */
+  .section-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 24px; padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head .title { flex: 1; }
+  .section-head .lede { margin-top: 6px; }
+  .section-tag {
+    font-size: 11px; color: var(--text-tertiary);
+    background: var(--surface-alt); padding: 4px 10px;
+    border-radius: 4px; letter-spacing: 0.5px;
+  }
+
+  /* ============ Architecture diagram ============ */
+  .arch {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px;
+  }
+  .arch-row {
+    display: flex; align-items: stretch;
+    gap: 12px; margin-bottom: 10px;
+  }
+  .arch-layer {
+    flex: 1; padding: 14px 16px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .arch-layer.accent {
+    background: var(--accent-soft); border-color: var(--accent-soft-border);
+  }
+  .arch-layer.dark {
+    background: var(--sidebar-bg); border-color: #27272a;
+    color: var(--sidebar-text-active);
+  }
+  .arch-layer.dark .layer-sub { color: var(--sidebar-text); }
+  .arch-layer .layer-name { font-weight: 600; font-size: 14px; }
+  .arch-layer .layer-sub {
+    font-size: 12px; color: var(--text-tertiary);
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  .arch-arrow {
+    text-align: center; color: var(--text-tertiary);
+    font-size: 14px; padding: 2px 0; letter-spacing: 4px;
+  }
+
+  /* ============ Tables ============ */
+  table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    font-size: 13px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  th {
+    background: var(--surface-alt); text-align: left; font-weight: 600;
+    font-size: 12px; letter-spacing: 0.3px;
+    color: var(--text); padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 14px; vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+  td.cell-main { color: var(--text); font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface-hover); }
+
+  /* ============ Badges ============ */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; font-size: 11.5px; font-weight: 500;
+    border-radius: 4px; line-height: 1.5;
+    white-space: nowrap;
+  }
+  .badge-success { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-soft-border); }
+  .badge-warn    { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+  .badge-danger  { background: var(--danger-bg);  color: var(--danger);  border: 1px solid var(--danger-border); }
+  .badge-info    { background: var(--info-bg);    color: var(--info);    border: 1px solid var(--info-border); }
+  .badge-muted   { background: var(--surface-alt); color: var(--text-tertiary); border: 1px solid var(--border); }
+
+  /* ============ Score / Bar ============ */
+  .score-row {
+    display: grid; grid-template-columns: 140px 1fr 36px;
+    align-items: center; gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-row .label { font-size: 13px; color: var(--text); font-weight: 500; }
+  .score-row .bar {
+    height: 8px; background: var(--surface-alt);
+    border-radius: 100px; overflow: hidden; position: relative;
+  }
+  .score-row .bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, #047857, #059669);
+    border-radius: 100px;
+  }
+  .score-row .bar.muted > span { background: linear-gradient(90deg, #71717a, #a1a1aa); }
+  .score-row .num {
+    text-align: right; font-variant-numeric: tabular-nums;
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+
+  /* ============ Pillar / list ============ */
+  .pillar {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+    width: 3px; background: var(--accent);
+  }
+  .pillar h4 {
+    margin: 0 0 6px; font-size: 14px; font-weight: 600;
+    color: var(--text);
+  }
+  .pillar p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+  .pillar .pillar-tag {
+    display: inline-block; font-size: 11px; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 8px;
+    border-radius: 4px; margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  /* ============ Roadmap ============ */
+  .roadmap {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0; border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    background: var(--surface);
+  }
+  .phase {
+    padding: 22px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .phase:last-child { border-right: none; }
+  .phase-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .phase-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: white;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+  .phase-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .phase-time { font-size: 11.5px; color: var(--text-tertiary); margin-bottom: 14px; letter-spacing: 0.3px; }
+  .phase ul {
+    margin: 0; padding-left: 18px;
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .phase ul li { margin-bottom: 6px; }
+  .phase.muted .phase-num { background: var(--text-tertiary); }
+  .phase.muted .phase-title { color: var(--text-secondary); }
+
+  /* ============ Flywheel SVG container ============ */
+  .flywheel-wrap {
+    display: grid; grid-template-columns: 380px 1fr; gap: 32px;
+    align-items: center;
+  }
+  @media (max-width: 1000px) {
+    .flywheel-wrap { grid-template-columns: 1fr; }
+  }
+  .flywheel-svg {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    text-align: center;
+  }
+
+  /* ============ Competitor matrix ============ */
+  .matrix-cell-on  { background: rgba(4, 120, 87, 0.10); color: var(--accent); font-weight: 600; text-align: center; }
+  .matrix-cell-mid { background: var(--warning-bg); color: var(--warning); font-weight: 500; text-align: center; }
+  .matrix-cell-off { background: var(--surface); color: var(--text-tertiary); text-align: center; }
+
+  /* ============ Quote box ============ */
+  .quote {
+    background: linear-gradient(135deg, #fafafa 0%, #f4f4f5 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+  .quote strong { color: var(--accent); }
+
+  /* ============ Eco grid ============ */
+  .eco-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  @media (max-width: 1000px) { .eco-grid { grid-template-columns: 1fr 1fr; } }
+  .eco-item {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; background: var(--surface);
+    transition: all .2s ease;
+  }
+  .eco-item:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .eco-rank {
+    display: inline-block; font-size: 11px; color: var(--text-tertiary);
+    letter-spacing: 1px;
+  }
+  .stars { color: var(--accent); letter-spacing: 1px; font-size: 12px; }
+  .eco-item h4 { margin: 4px 0 6px; font-size: 14.5px; color: var(--text); }
+  .eco-item p { margin: 0; font-size: 12.5px; color: var(--text-secondary); }
+  .eco-item .eco-base {
+    margin-top: 12px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 11.5px; color: var(--text-tertiary);
+  }
+
+  /* ============ Conclusion ============ */
+  .conclusion-box {
+    background: var(--sidebar-bg); color: #fafafa;
+    border-radius: var(--radius-lg); padding: 32px 36px;
+    margin-top: 16px;
+  }
+  .conclusion-box h3 {
+    color: #fafafa; margin: 0 0 18px;
+    font-size: 18px;
+  }
+  .conclusion-list {
+    counter-reset: item; padding: 0; margin: 0;
+    list-style: none;
+  }
+  .conclusion-list li {
+    counter-increment: item;
+    position: relative; padding: 12px 0 12px 44px;
+    border-bottom: 1px solid #27272a;
+    color: #d4d4d8; font-size: 14px; line-height: 1.7;
+  }
+  .conclusion-list li:last-child { border-bottom: none; }
+  .conclusion-list li::before {
+    content: counter(item, decimal-leading-zero);
+    position: absolute; left: 0; top: 12px;
+    font-size: 12px; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5px;
+    border: 1px solid #27272a; padding: 2px 8px;
+    border-radius: 4px; background: #27272a;
+  }
+  .conclusion-list strong { color: #fafafa; }
+
+  /* ============ Footer ============ */
+  .footer {
+    margin-top: 56px; padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-tertiary); font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* ============ Print ============ */
+  @media print {
+    .sidebar { display: none; }
+    .main { padding: 24px; max-width: 100%; }
+    section { page-break-inside: avoid; margin-bottom: 32px; }
+    .card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ Sidebar Navigation ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <span class="dot"></span>
+        DataForge
+      </div>
+      <div class="brand-sub">FEASIBILITY · 2026</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">汇报目录</div>
+      <a href="#summary"><span class="num">01</span>核心结论</a>
+      <a href="#assets"><span class="num">02</span>项目资产</a>
+      <a href="#snapshot"><span class="num">03</span>现状盘点</a>
+      <a href="#architecture"><span class="num">04</span>架构亮点</a>
+      <a href="#feasibility"><span class="num">05</span>可行性评估</a>
+      <a href="#competition"><span class="num">06</span>竞品分析</a>
+      <a href="#potential"><span class="num">07</span>潜力评分</a>
+      <a href="#roadmap"><span class="num">08</span>演进路线</a>
+      <a href="#ecosystem"><span class="num">09</span>工具生态</a>
+      <a href="#decision"><span class="num">10</span>决策建议</a>
+    </nav>
+  </aside>
+
+  <!-- ============ Main Content ============ -->
+  <main class="main">
+
+    <!-- Cover -->
+    <section class="cover">
+      <span class="cover-meta">
+        <span class="pulse"></span>
+        AGENT RUNTIME BASE · 数据治理平台评估
+      </span>
+      <h1>从 AI 问数运行时<br/>演进为<span style="color:var(--accent)">企业级数据治理平台</span>的可行性研究</h1>
+      <p class="lede">
+        本报告基于对产品主体 DataForge（Agent Runtime Base）与隐藏推理引擎 ZXCode 的代码与文档静态审查，
+        围绕"架构质量、演进可行性、生态拓展路径、竞品差异化"四个维度回答管理层关切。
+      </p>
+
+      <div class="cover-info">
+        <div class="cover-info-item">
+          <div class="label">报告日期</div>
+          <div class="value">2026-06-13</div>
+        </div>
+        <div class="cover-info-item">
+          <div class="label">代码体量</div>
+          <div class="value">≈ 2 万行 TypeScript</div>
+        </div>
+        <div class="cover-info-item">
+          <div class="label">实现进度</div>
+          <div class="value">Plan 01-04 全绿</div>
+        </div>
+        <div class="cover-info-item">
+          <div class="label">推荐策略</div>
+          <div class="value">单点打穿 · 飞轮扩张</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 核心结论 -->
+    <section id="summary">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">01</span>核心结论</h2>
+          <p class="lede">一句话定位、一组关键数字、三条不可妥协的前置项。</p>
+        </div>
+        <span class="section-tag">EXECUTIVE SUMMARY</span>
+      </div>
+
+      <div class="quote">
+        这<strong>不是一个早期版本的数据治理平台</strong>，而是一个质量很高的 AI 问数运行时——
+        其治理子系统恰好构成<strong>治理平台的最佳起点</strong>。
+        架构质量高于同阶段项目平均水准，安全与治理 DNA 已内置；
+        "完整数据治理平台"不宜作为短期目标，但作为 <strong>2–3 年演进方向可行</strong>，
+        最佳路径是以「AI 问数 + 语义治理闭环」单点打穿，
+        再以结构化答案契约（Artifact）为枢纽向<strong>大屏、公文、预警、数据 API</strong> 等工具生态辐射。
+      </div>
+
+      <div class="card-grid grid-4" style="margin-top: 24px;">
+        <div class="card stat">
+          <div class="stat-label">代码规模</div>
+          <div class="stat-value">20K<span class="unit">行 TypeScript</span></div>
+          <div class="stat-foot">16 个 packages · 业务 + 测试齐备</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">测试通过</div>
+          <div class="stat-value">160<span class="unit">/ 160</span></div>
+          <div class="stat-foot">20 个测试文件 · pnpm typecheck/test/build 全绿</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">交付节奏</div>
+          <div class="stat-value">4<span class="unit">个垂直切片</span></div>
+          <div class="stat-foot"><span class="delta">↑</span>约 40 次提交，handoff 文档完整对应</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-label">综合潜力</div>
+          <div class="stat-value">★★★★☆</div>
+          <div class="stat-foot">架构 / 安全 / 生态辐射均为头部水准</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 项目资产 -->
+    <section id="assets">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">02</span>项目资产构成</h2>
+          <p class="lede">两个项目协同：<strong>DataForge</strong> 是产品主体，<strong>ZXCode</strong> 是隐藏推理引擎。</p>
+        </div>
+        <span class="section-tag">PROJECT MAP</span>
+      </div>
+
+      <div class="card-grid grid-2">
+        <div class="pillar">
+          <span class="pillar-tag">产品主体 · 用户可见</span>
+          <h4>DataForge / Agent Runtime Base</h4>
+          <p>
+            企业 Agent Runtime + DataHub 问数 MVP。提供契约层、运行时、SSE 流式 API、
+            中文企业工作台、语义层治理闭环、MySQL 只读元数据采集与策略校验。
+          </p>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="badge badge-success">16 packages</span>
+            <span class="badge badge-success">Hono + Vite/React</span>
+            <span class="badge badge-success">语义治理工作流</span>
+            <span class="badge badge-success">Fail-closed 安全</span>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">隐藏推理引擎 · 默认关闭</span>
+          <h4>ZXCode（OpenCode 产品级 Fork）</h4>
+          <p>
+            面向中文团队和企业内部场景的 AI 编码运行时，作为 DataForge 的"语义未命中受控兜底"通道。
+            通过 <code>opencode-engine-adapter</code> 暴露最小接口，
+            不进入产品边界、不接触原始凭证。
+          </p>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;">
+            <span class="badge badge-info">Bun + Turborepo</span>
+            <span class="badge badge-info">隐藏式适配器</span>
+            <span class="badge badge-info">默认 fallback 关闭</span>
+            <span class="badge badge-info">引擎级维护</span>
+          </div>
+        </div>
+      </div>
+
+      <h3>四层架构在文档与代码中一致落地</h3>
+      <div class="arch">
+        <div class="arch-row">
+          <div class="arch-layer accent">
+            <span class="layer-name">企业 AI UX 层</span>
+            <span class="layer-sub">design-system / agent-ux / apps/web</span>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-row">
+          <div class="arch-layer">
+            <span class="layer-name">Agent Runtime Base</span>
+            <span class="layer-sub">runtime-contracts / runtime-core / runtime-api</span>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-row">
+          <div class="arch-layer">
+            <span class="layer-name">Domain Adapter Framework</span>
+            <span class="layer-sub">domain-adapter-contract</span>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+        <div class="arch-row">
+          <div class="arch-layer dark">
+            <span class="layer-name">业务域 + 数据源</span>
+            <span class="layer-sub">adapters-datahub / tools-* / mysql-* / sql-policy</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 现状盘点 -->
+    <section id="snapshot">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">03</span>实现进度盘点</h2>
+          <p class="lede">截至 2026-06-12，最后提交 <code>a200428</code>。四个垂直切片全部完成并验证。</p>
+        </div>
+        <span class="section-tag">STATUS</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 80px;">Plan</th>
+            <th>核心交付内容</th>
+            <th style="width: 120px;">状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-main">01</td>
+            <td>Mock 垂直切片：契约、运行时、SSE、设计系统、Web 工作台</td>
+            <td><span class="badge badge-success">✓ 已完成</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">02</td>
+            <td>MySQL 只读元数据同步、语义层草稿/审批、SQL 策略、评估打分</td>
+            <td><span class="badge badge-success">✓ 已完成</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">03</td>
+            <td>治理持久化、数据源管理 API、脱敏 trace、评估回放、OpenCode 安全边界</td>
+            <td><span class="badge badge-success">✓ 已完成</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">04</td>
+            <td>真实 mysql2 驱动 + 凭证解析器、语义草稿再生成与 diff 评审、反馈采集</td>
+            <td><span class="badge badge-success">✓ 已完成</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">05</td>
+            <td>评估运营、反馈聚合、人工评分、受控 OpenCode fallback 接通（草案）</td>
+            <td><span class="badge badge-warn">规划中</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>关键模块代码规模（含测试）</h3>
+      <div class="card-grid grid-2">
+        <div class="card">
+          <div style="font-size: 12px; color: var(--text-tertiary); margin-bottom: 14px; letter-spacing: 0.5px; text-transform: uppercase;">Top 8 模块</div>
+          <div class="score-row">
+            <span class="label">runtime-api</span>
+            <div class="bar"><span style="width: 100%;"></span></div>
+            <span class="num">4153</span>
+          </div>
+          <div class="score-row">
+            <span class="label">apps/web</span>
+            <div class="bar"><span style="width: 75%;"></span></div>
+            <span class="num">3102</span>
+          </div>
+          <div class="score-row">
+            <span class="label">semantic-layer</span>
+            <div class="bar"><span style="width: 51%;"></span></div>
+            <span class="num">2101</span>
+          </div>
+          <div class="score-row">
+            <span class="label">runtime-core</span>
+            <div class="bar"><span style="width: 32%;"></span></div>
+            <span class="num">1318</span>
+          </div>
+          <div class="score-row">
+            <span class="label">adapters-datahub</span>
+            <div class="bar"><span style="width: 28%;"></span></div>
+            <span class="num">1177</span>
+          </div>
+          <div class="score-row">
+            <span class="label">governance-store</span>
+            <div class="bar"><span style="width: 23%;"></span></div>
+            <span class="num">957</span>
+          </div>
+          <div class="score-row">
+            <span class="label">mysql-introspection</span>
+            <div class="bar"><span style="width: 23%;"></span></div>
+            <span class="num">952</span>
+          </div>
+          <div class="score-row">
+            <span class="label">tools-datahub-query</span>
+            <div class="bar"><span style="width: 22%;"></span></div>
+            <span class="num">913</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size: 12px; color: var(--text-tertiary); margin-bottom: 14px; letter-spacing: 0.5px; text-transform: uppercase;">治理能力域 完成度</div>
+          <div class="score-row">
+            <span class="label">指标 / 数据标准</span>
+            <div class="bar"><span style="width: 70%;"></span></div>
+            <span class="num">70%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">数据消费 (问数)</span>
+            <div class="bar"><span style="width: 65%;"></span></div>
+            <span class="num">65%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">元数据管理</span>
+            <div class="bar"><span style="width: 60%;"></span></div>
+            <span class="num">60%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">数据安全 / 权限</span>
+            <div class="bar"><span style="width: 55%;"></span></div>
+            <span class="num">55%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">数据分类分级</span>
+            <div class="bar"><span style="width: 50%;"></span></div>
+            <span class="num">50%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">审计与合规</span>
+            <div class="bar"><span style="width: 50%;"></span></div>
+            <span class="num">50%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">资产目录</span>
+            <div class="bar muted"><span style="width: 30%;"></span></div>
+            <span class="num">30%</span>
+          </div>
+          <div class="score-row">
+            <span class="label">质量 / 血缘 / 主数据</span>
+            <div class="bar muted"><span style="width: 4%;"></span></div>
+            <span class="num">0%</span>
+          </div>
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--text-tertiary);">
+            分布<strong style="color:var(--text)">极不均匀</strong>但有意义——这不是缺陷，而是路线信号：沿强项扩张，而非补齐全集。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 架构亮点 -->
+    <section id="architecture">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">04</span>架构亮点与安全模型</h2>
+          <p class="lede">契约隔离、安全治理 DNA 内置——这是本项目最值钱的工程资产。</p>
+        </div>
+        <span class="section-tag">ARCHITECTURE</span>
+      </div>
+
+      <div class="card-grid grid-3">
+        <div class="pillar">
+          <span class="pillar-tag">评级：优</span>
+          <h4>分层与依赖治理</h4>
+          <p>
+            <code>runtime-core</code> 禁止 import <code>adapters-datahub</code>；
+            所有工具必经 ToolRegistry + ToolPolicy。未来新增治理域、大屏域、公文域适配器时，Runtime 与 UX 层<strong>原样复用</strong>。
+          </p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">评级：优 (MVP 口径)</span>
+          <h4>安全模型</h4>
+          <p>
+            凭证只存在 provider 闭包；只读账号 + 连接层强制只读 + <code>validate_sql</code>
+            通过后方可执行；fail-closed、PII 脱敏、全链路审计。
+          </p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">评级：优 · 全项目核心</span>
+          <h4>语义层与治理雏形</h4>
+          <p>
+            元数据同步 → AI 草稿 → 校验 → 评审 → 版本化发布 → 失效检测 + diff 评审。
+            这本质上已是<strong>指标治理 / 数据标准管理</strong>的工作流骨架。
+          </p>
+        </div>
+      </div>
+
+      <h3>安全控制点矩阵</h3>
+      <table>
+        <thead>
+          <tr><th>控制点</th><th>实现方式</th><th>评级</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-main">凭证隔离</td>
+            <td>凭证只存在 provider 闭包内；OpenCode、日志、trace、用户响应均不可达；强制 <code>credentialRef</code></td>
+            <td><span class="badge badge-success">优</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">只读保障</td>
+            <td>手工配置只读账号 + 连接层强制只读 + <code>validate_sql</code> 通过后方可 <code>execute_readonly_sql</code></td>
+            <td><span class="badge badge-success">优</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">Fail-closed</td>
+            <td>权限元数据缺失即拒绝；持久化数据源禁止混入 fixture；缺审批语义直接失败</td>
+            <td><span class="badge badge-success">优</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">脱敏 trace</td>
+            <td>剥离原始问题、行数据、元数据体；PII 字段以类型 + 敏感标签表示，不传真实值</td>
+            <td><span class="badge badge-success">优</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">SQL 策略</td>
+            <td>当前关键字级校验，非完整 AST parser；fail-closed 取向下风险可控</td>
+            <td><span class="badge badge-warn">需升级</span></td>
+          </tr>
+          <tr>
+            <td class="cell-main">认证授权</td>
+            <td>仅 auth context normalization，无 RBAC / SSO</td>
+            <td><span class="badge badge-danger">缺失</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 05 可行性评估 -->
+    <section id="feasibility">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">05</span>可行性三维评估</h2>
+          <p class="lede">从技术、工程、市场三个角度独立判断。</p>
+        </div>
+        <span class="section-tag">FEASIBILITY</span>
+      </div>
+
+      <div class="card-grid grid-3">
+        <div class="pillar">
+          <span class="pillar-tag" style="background: var(--accent-soft); color: var(--accent);">高</span>
+          <h4>技术可行性</h4>
+          <p>
+            契约架构已验证可扩展（4 个 plan 均无破坏性变更）。
+            治理新模块所需底层数据（元数据快照、SQL 日志、敏感标签）已在自然产生。
+            技术栈轻量、可维护成本可控。
+          </p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag" style="background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border);">中</span>
+          <h4>工程可行性</h4>
+          <p>
+            单人 + AI 协作模式已被 4 个 plan 验证。
+            "完整治理平台"对标 Dataphin/OpenMetadata 是数十人年——
+            <strong>全面铺开不可行</strong>，须按收敛路线推进。
+          </p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag" style="background: var(--accent-soft); color: var(--accent);">中高</span>
+          <h4>市场可行性</h4>
+          <p>
+            空白带：中腰部企业、对数据出域敏感的国企/金融客户需要
+            <strong>"私有化 + 轻治理 + 能问数"</strong>一体方案。
+            护城河取决于切入角度。
+          </p>
+        </div>
+      </div>
+
+      <h3>风险矩阵</h3>
+      <table>
+        <thead>
+          <tr><th>风险</th><th style="width: 80px;">概率</th><th style="width: 80px;">影响</th><th>缓解策略</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-main">范围失控（直接做"完整平台"）</td>
+            <td><span class="badge badge-danger">高</span></td>
+            <td><span class="badge badge-danger">致命</span></td>
+            <td>严守阶段门禁；Non-Goals 明确写入设计文档</td>
+          </tr>
+          <tr>
+            <td class="cell-main">文件版存储承载治理资产</td>
+            <td><span class="badge badge-danger">高</span></td>
+            <td><span class="badge badge-warn">高</span></td>
+            <td>阶段一第一优先：替换为真实数据库</td>
+          </tr>
+          <tr>
+            <td class="cell-main">SQL 策略被绕过 / 误放行</td>
+            <td><span class="badge badge-warn">中</span></td>
+            <td><span class="badge badge-warn">高</span></td>
+            <td>升级 AST 解析 + 保持 fail-closed + 负样本回归</td>
+          </tr>
+          <tr>
+            <td class="cell-main">OpenCode 接通后失控</td>
+            <td><span class="badge badge-warn">中</span></td>
+            <td><span class="badge badge-info">中</span></td>
+            <td>既有安全边界完备：白名单、调用上限、凭证拒绝</td>
+          </tr>
+          <tr>
+            <td class="cell-main">单人维护的 bus factor</td>
+            <td><span class="badge badge-danger">高</span></td>
+            <td><span class="badge badge-info">中</span></td>
+            <td>ai-memory / handoff 文档体系是正确对冲</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 06 竞品分析 -->
+    <section id="competition">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">06</span>竞品分析与差异化定位</h2>
+          <p class="lede">在两条赛道之间找到结构性空白带：AI 原生 × 私有化 × 治理飞轮。</p>
+        </div>
+        <span class="section-tag">COMPETITIVE</span>
+      </div>
+
+      <h3>赛道格局</h3>
+      <div class="card-grid grid-3">
+        <div class="card">
+          <div style="font-size: 12px; color: var(--text-tertiary); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">赛道 A</div>
+          <h4 style="margin: 0 0 8px;">ChatBI / 智能问数</h4>
+          <p style="margin: 0; font-size: 13px;">阿里瓴羊、网易有数、各大 BI 厂商均在做，
+            但<strong style="color:var(--warning)">普遍绑定自家 BI 体系与云</strong>，私有化交付能力弱。</p>
+        </div>
+        <div class="card">
+          <div style="font-size: 12px; color: var(--text-tertiary); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">赛道 B</div>
+          <h4 style="margin: 0 0 8px;">传统治理平台</h4>
+          <p style="margin: 0; font-size: 13px;">Datablau、亿信华辰等<strong style="color:var(--warning)">重而贵</strong>，
+            交付周期长；开源（OpenMetadata、DataHub、Atlas）<strong style="color:var(--warning)">缺 AI 消费端</strong>且本地化弱。</p>
+        </div>
+        <div class="card" style="border-color: var(--accent-soft-border); background: linear-gradient(135deg, #ffffff, #ecfdf5);">
+          <div style="font-size: 12px; color: var(--accent); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">空白带</div>
+          <h4 style="margin: 0 0 8px; color: var(--accent);">私有化 + 轻治理 + 能问数</h4>
+          <p style="margin: 0; font-size: 13px;">中腰部企业 / 国企 / 金融的<strong>真实未被满足需求</strong>。
+            DataForge 同时具备这三个属性。</p>
+        </div>
+      </div>
+
+      <h3>能力矩阵对比</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>能力维度</th>
+            <th style="text-align: center;">DataForge</th>
+            <th style="text-align: center;">阿里 Dataphin</th>
+            <th style="text-align: center;">网易有数 ChatBI</th>
+            <th style="text-align: center;">OpenMetadata</th>
+            <th style="text-align: center;">Apache Atlas</th>
+            <th style="text-align: center;">Datablau</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cell-main">AI 原生问数</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+          </tr>
+          <tr>
+            <td class="cell-main">语义层版本化 + 审批</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-on">●</td>
+          </tr>
+          <tr>
+            <td class="cell-main">私有化 / 数据不出域</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+          </tr>
+          <tr>
+            <td class="cell-main">Fail-closed 安全 DNA</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-mid">◐</td>
+          </tr>
+          <tr>
+            <td class="cell-main">资产目录 / 检索</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+          </tr>
+          <tr>
+            <td class="cell-main">数据质量 / 血缘</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+          </tr>
+          <tr>
+            <td class="cell-main">轻量交付 / 短周期</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-mid">◐</td>
+            <td class="matrix-cell-off">○</td>
+          </tr>
+          <tr>
+            <td class="cell-main">中文场景适配</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-on">●</td>
+          </tr>
+          <tr>
+            <td class="cell-main">结构化答案 Artifact 契约</td>
+            <td class="matrix-cell-on">●</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+            <td class="matrix-cell-off">○</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top: 8px; font-size: 11.5px; color: var(--text-tertiary); text-align: right;">
+        <span style="color: var(--accent);">●</span> 完整支持 &nbsp;
+        <span style="color: var(--warning);">◐</span> 部分支持 &nbsp;
+        <span>○</span> 不支持
+      </div>
+
+      <h3>护城河：AI 原生治理飞轮</h3>
+      <div class="flywheel-wrap">
+        <div class="flywheel-svg">
+          <svg width="320" height="320" viewBox="0 0 320 320">
+            <!-- 背景圆环 -->
+            <circle cx="160" cy="160" r="120" fill="none" stroke="#e4e4e7" stroke-width="1" stroke-dasharray="2 4"/>
+            <circle cx="160" cy="160" r="80" fill="#fafafa" stroke="#e4e4e7" stroke-width="1"/>
+
+            <!-- 中心标签 -->
+            <text x="160" y="152" text-anchor="middle" font-size="11" fill="#71717a" letter-spacing="1">AI-NATIVE</text>
+            <text x="160" y="172" text-anchor="middle" font-size="14" fill="#18181b" font-weight="600">治理飞轮</text>
+
+            <!-- 四个节点 -->
+            <!-- 顶 -->
+            <g>
+              <circle cx="160" cy="40" r="28" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="160" y="38" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">AI 生成</text>
+              <text x="160" y="50" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">语义草稿</text>
+            </g>
+            <!-- 右 -->
+            <g>
+              <circle cx="280" cy="160" r="28" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="280" y="158" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">人审</text>
+              <text x="280" y="170" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">发布</text>
+            </g>
+            <!-- 底 -->
+            <g>
+              <circle cx="160" cy="280" r="28" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="160" y="278" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">问数</text>
+              <text x="160" y="290" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">立即消费</text>
+            </g>
+            <!-- 左 -->
+            <g>
+              <circle cx="40" cy="160" r="28" fill="#ecfdf5" stroke="#a7f3d0"/>
+              <text x="40" y="158" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">反馈</text>
+              <text x="40" y="170" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">回流</text>
+            </g>
+
+            <!-- 箭头 -->
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#047857"/>
+              </marker>
+            </defs>
+            <path d="M 188 50 A 120 120 0 0 1 270 132" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M 270 188 A 120 120 0 0 1 188 270" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M 132 270 A 120 120 0 0 1 50 188" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#arr)"/>
+            <path d="M 50 132 A 120 120 0 0 1 132 50" fill="none" stroke="#047857" stroke-width="1.5" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="quote">
+            传统治理平台的<strong>死因</strong>：元数据与标准靠人肉维护，建完即荒废。<br/><br/>
+            DataForge 的飞轮<strong>反向运转</strong>：治理资产的维护动力，
+            来自<strong>问数准确率的即时反馈</strong>——
+            这是 Atlas/OpenMetadata 类纯治理工具<strong>结构上不具备</strong>的机制。
+          </div>
+          <p style="margin-top: 16px; font-size: 13px; color: var(--text-tertiary);">
+            ⚠ 风险提示：大厂可随时补齐 AI 问数能力。护城河只能建立在
+            <strong style="color:var(--text)">语义治理闭环质量与私有化交付能力</strong>上，不在模型本身。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 潜力评分 -->
+    <section id="potential">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">07</span>潜力评分</h2>
+          <p class="lede">六维度雷达：架构、安全、治理、叙事、生态、商业就绪。</p>
+        </div>
+        <span class="section-tag">POTENTIAL</span>
+      </div>
+
+      <div class="card-grid grid-2">
+        <div class="card" style="display: flex; align-items: center; justify-content: center; padding: 30px;">
+          <!-- 雷达图 SVG -->
+          <svg width="380" height="380" viewBox="0 0 380 380">
+            <g transform="translate(190, 190)">
+              <!-- 网格圈 -->
+              <g fill="none" stroke="#e4e4e7" stroke-width="1">
+                <polygon points="0,-150 130,-75 130,75 0,150 -130,75 -130,-75"/>
+                <polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60"/>
+                <polygon points="0,-90 78,-45 78,45 0,90 -78,45 -78,-45"/>
+                <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30"/>
+                <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"/>
+              </g>
+              <!-- 轴 -->
+              <g stroke="#e4e4e7" stroke-width="1">
+                <line x1="0" y1="0" x2="0" y2="-150"/>
+                <line x1="0" y1="0" x2="130" y2="-75"/>
+                <line x1="0" y1="0" x2="130" y2="75"/>
+                <line x1="0" y1="0" x2="0" y2="150"/>
+                <line x1="0" y1="0" x2="-130" y2="75"/>
+                <line x1="0" y1="0" x2="-130" y2="-75"/>
+              </g>
+              <!-- 数据：架构5/安全4/治理4/叙事4/生态5/商业2，每分=30 -->
+              <polygon
+                points="0,-150 104,-60 104,60 0,120 -130,75 -52,-30"
+                fill="rgba(4, 120, 87, 0.15)" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+              <!-- 数据点 -->
+              <g fill="#047857">
+                <circle cx="0" cy="-150" r="3.5"/>
+                <circle cx="104" cy="-60" r="3.5"/>
+                <circle cx="104" cy="60" r="3.5"/>
+                <circle cx="0" cy="120" r="3.5"/>
+                <circle cx="-130" cy="75" r="3.5"/>
+                <circle cx="-52" cy="-30" r="3.5"/>
+              </g>
+              <!-- 标签 -->
+              <g font-size="11" fill="#18181b" font-weight="600">
+                <text x="0" y="-168" text-anchor="middle">架构可扩展性</text>
+                <text x="0" y="-156" text-anchor="middle" font-size="10" fill="#047857" font-weight="700">★★★★★</text>
+
+                <text x="148" y="-78" text-anchor="start">安全 / 合规基因</text>
+                <text x="148" y="-66" text-anchor="start" font-size="10" fill="#047857" font-weight="700">★★★★☆</text>
+
+                <text x="148" y="76" text-anchor="start">治理价值密度</text>
+                <text x="148" y="88" text-anchor="start" font-size="10" fill="#047857" font-weight="700">★★★★☆</text>
+
+                <text x="0" y="170" text-anchor="middle">差异化叙事</text>
+                <text x="0" y="158" text-anchor="middle" font-size="10" fill="#047857" font-weight="700">★★★★☆</text>
+
+                <text x="-148" y="76" text-anchor="end">生态辐射潜力</text>
+                <text x="-148" y="88" text-anchor="end" font-size="10" fill="#047857" font-weight="700">★★★★★</text>
+
+                <text x="-148" y="-78" text-anchor="end">商业就绪度</text>
+                <text x="-148" y="-66" text-anchor="end" font-size="10" fill="#71717a" font-weight="700">★★☆☆☆</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>维度</th>
+                <th style="width: 110px;">评分</th>
+                <th>关键依据</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cell-main">架构可扩展性</td>
+                <td><span class="badge badge-success">★★★★★</span></td>
+                <td>契约隔离 + 适配器模式</td>
+              </tr>
+              <tr>
+                <td class="cell-main">安全 / 合规基因</td>
+                <td><span class="badge badge-success">★★★★☆</span></td>
+                <td>fail-closed、凭证隔离、审计内置</td>
+              </tr>
+              <tr>
+                <td class="cell-main">治理价值密度</td>
+                <td><span class="badge badge-success">★★★★☆</span></td>
+                <td>语义层审批流是稀缺资产</td>
+              </tr>
+              <tr>
+                <td class="cell-main">差异化叙事</td>
+                <td><span class="badge badge-success">★★★★☆</span></td>
+                <td>"AI 原生治理飞轮"成立</td>
+              </tr>
+              <tr>
+                <td class="cell-main">生态辐射潜力</td>
+                <td><span class="badge badge-success">★★★★★</span></td>
+                <td>Artifact 契约是天然枢纽</td>
+              </tr>
+              <tr>
+                <td class="cell-main">商业就绪度</td>
+                <td><span class="badge badge-warn">★★☆☆☆</span></td>
+                <td>无认证、文件存储、单数据源</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin-top: 16px; font-size: 13px; color: var(--text-tertiary);">
+            综合判断：潜力上限取决于能否守住节奏——先让问数在
+            <strong style="color:var(--text)">1–2 个真实客户场景</strong>跑出口碑，
+            再让治理资产与工具生态自然生长。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 演进路线 -->
+    <section id="roadmap">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">08</span>三阶段演进路线</h2>
+          <p class="lede">先打地基、再翻译能力、最后按客户拉动平台化。</p>
+        </div>
+        <span class="section-tag">ROADMAP</span>
+      </div>
+
+      <div class="roadmap">
+        <div class="phase">
+          <div class="phase-head">
+            <span class="phase-num">1</span>
+            <span class="phase-title">MVP 闭环 · 地基加固</span>
+          </div>
+          <div class="phase-time">1–2 个月 · 故事讲完，地基换实</div>
+          <ul>
+            <li><strong>持久化升级</strong>：治理 store 从文件 → MySQL（自吃狗粮）</li>
+            <li><strong>认证授权</strong>：用户 / 租户 / RBAC 最小集 + SSO 接口预留</li>
+            <li><strong>接通 OpenCode fallback</strong>：跑通受控兜底全链路</li>
+            <li><strong>SQL 策略升级</strong>：AST 解析 + 字段白名单 + 自动 LIMIT</li>
+            <li><strong>偿还工程债</strong>：拆分超 800 行的 <code>app.ts</code> 与 <code>App.tsx</code></li>
+          </ul>
+        </div>
+        <div class="phase">
+          <div class="phase-head">
+            <span class="phase-num">2</span>
+            <span class="phase-title">治理模块化 · 能力翻译</span>
+          </div>
+          <div class="phase-time">3–6 个月 · 把已有能力翻译成治理产品</div>
+          <ul>
+            <li><strong>指标 / 数据标准中心</strong>（依托 70% 完成度的语义层）</li>
+            <li><strong>数据资产目录</strong>（依托 50% 元数据快照与敏感标签）</li>
+            <li><strong>数据分类分级</strong>（PII 自动标注 + 合规模板映射）</li>
+            <li><strong>表 / 字段级血缘</strong>（SQL 日志 + AST 反推）</li>
+            <li><strong>审计与合规中心</strong>（审计检索 + 合规报表）</li>
+            <li><strong>第二数据源连接器</strong>：PostgreSQL（验证抽象）</li>
+          </ul>
+        </div>
+        <div class="phase muted">
+          <div class="phase-head">
+            <span class="phase-num">3</span>
+            <span class="phase-title">平台化 · 按客户拉动</span>
+          </div>
+          <div class="phase-time">6 个月之后 · 按客户拉动开发</div>
+          <ul>
+            <li><strong>数据质量</strong>：规则 DSL + 调度 + 告警</li>
+            <li><strong>更多连接器</strong>：ClickHouse、Hive、达梦、金仓（信创）</li>
+            <li><strong>多工作空间 / 集团多租户</strong></li>
+            <li><strong>第二个领域适配器</strong>：CRM 或经营分析（架构验收）</li>
+            <li style="color: var(--text-tertiary);">⛔ 至少 18 个月内不做：主数据、数据生命周期、ETL/调度平台、插件市场</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 工具生态 -->
+    <section id="ecosystem">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">09</span>工具生态：基座辐射拓展</h2>
+          <p class="lede">所有工具一律消费 Artifact 契约，不直连数据库、不绕过 ToolPolicy——安全论证成本趋近于零。</p>
+        </div>
+        <span class="section-tag">ECOSYSTEM</span>
+      </div>
+
+      <div class="quote" style="margin-bottom: 24px;">
+        <strong>枢纽设计原则</strong>：所有下游工具（大屏、公文、预警、API、MCP）一律消费
+        <code>ResultArtifact</code> 与已发布语义层，复用全部安全与审计基建。
+        这条原则使<strong>每个对外数字都可追溯、可审计</strong>成为产品不变量与核心卖点。
+      </div>
+
+      <div class="eco-grid">
+        <div class="eco-item">
+          <span class="eco-rank">优先级</span>
+          <div class="stars">★★★★★</div>
+          <h4>📊 数据大屏连接器</h4>
+          <p>"问数即大屏"——业务人员用自然语言生成大屏卡片，每张卡片 = 治理过的语义查询 + 刷新策略。</p>
+          <div class="eco-base">依托：chart spec / 语义层 / 只读执行器</div>
+        </div>
+        <div class="eco-item">
+          <span class="eco-rank">优先级</span>
+          <div class="stars">★★★★☆</div>
+          <h4>📄 公文 / 经营报告生成</h4>
+          <p>日报/周报/经营分析一键生成，<strong>每个数字可点击回溯 traceId</strong>——区别于通用 AI 写作工具。</p>
+          <div class="eco-base">依托：Artifact / caveats / 审批流复用</div>
+        </div>
+        <div class="eco-item" style="border-color: var(--accent-soft-border); background: linear-gradient(135deg, #ffffff, #f0fdf4);">
+          <span class="eco-rank" style="color:var(--accent)">最先做 · 最小杠杆</span>
+          <div class="stars">★★★★☆</div>
+          <h4>🔔 指标预警与订阅推送</h4>
+          <p>对已发布指标设阈值规则，触发后推送飞书/钉钉，消息内嵌"追问入口"。把平台从被动问答变主动触达。</p>
+          <div class="eco-base">依托：语义指标 + 调度器 + IM webhook</div>
+        </div>
+        <div class="eco-item">
+          <span class="eco-rank">优先级</span>
+          <div class="stars">★★★☆☆</div>
+          <h4>🔌 治理数据 API / 指标服务</h4>
+          <p>每个 approved 指标自动生成带鉴权的 REST API，让治理资产成为企业基础设施。</p>
+          <div class="eco-base">前置：阶段一的 RBAC 与限流</div>
+        </div>
+        <div class="eco-item">
+          <span class="eco-rank">优先级</span>
+          <div class="stars">★★★☆☆</div>
+          <h4>🤖 MCP Server 暴露</h4>
+          <p>把安全问数工具集封装为 MCP Server，让本平台成为<strong>所有 Agent 取数的唯一安全通道</strong>——比问数 UI 更深的卡位。</p>
+          <div class="eco-base">依托：工具 manifest + policy 与 MCP 同构</div>
+        </div>
+        <div class="eco-item">
+          <span class="eco-rank">优先级</span>
+          <div class="stars">★★☆☆☆</div>
+          <h4>💬 IM Bot / 嵌入式挂件</h4>
+          <p>飞书/企微机器人问数；agent-ux 打包为可嵌入 SDK，让 OA/ERP 等系统内嵌问数侧栏。</p>
+          <div class="eco-base">依托：runtime-api 会话 + IM 渠道适配</div>
+        </div>
+      </div>
+
+      <h3>建议落地顺序</h3>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <span class="badge badge-success">① 预警订阅</span>
+        <span style="color: var(--text-tertiary)">→</span>
+        <span class="badge badge-success">② 大屏 (轻形态)</span>
+        <span style="color: var(--text-tertiary)">→</span>
+        <span class="badge badge-success">③ 公文报告</span>
+        <span style="color: var(--text-tertiary)">→</span>
+        <span class="badge badge-success">④ 数据 API</span>
+        <span style="color: var(--text-tertiary)">→</span>
+        <span class="badge badge-muted">⑤ MCP / IM Bot</span>
+        <span style="margin-left: auto; color: var(--text-tertiary); font-size: 12px;">
+          全部排在<strong>阶段一完成之后</strong>——没有 RBAC 与真实持久化，外延工具皆为沙地盖楼。
+        </span>
+      </div>
+    </section>
+
+    <!-- 10 决策建议 -->
+    <section id="decision">
+      <div class="section-head">
+        <div class="title">
+          <h2><span class="h2-num">10</span>结论与决策建议</h2>
+          <p class="lede">五条管理层须知——架构判定、目标修正、不可妥协前置项、生态策略、资源纪律。</p>
+        </div>
+        <span class="section-tag">DECISION</span>
+      </div>
+
+      <div class="conclusion-box">
+        <h3>致管理层 · 五条决策建议</h3>
+        <ol class="conclusion-list">
+          <li>
+            <strong>架构判定 ──</strong>
+            现有 Agent Runtime Base 的契约隔离、安全模型、语义治理工作流处于同阶段项目头部水准，
+            <strong>可作为长期基座，无需推倒重来</strong>。
+          </li>
+          <li>
+            <strong>目标修正 ──</strong>
+            将"完整数据治理平台"从近期目标改为 2–3 年方向叙事；
+            近期 6 个月正确目标是 <strong>"AI 问数 + 语义治理闭环"在 1–2 个真实场景打穿</strong>，
+            治理模块按阶段二从存量资产中"翻译"产出。
+          </li>
+          <li>
+            <strong>三个不可妥协的前置项 ──</strong>
+            真实数据库持久化、RBAC、AST 级 SQL 策略。它们同时是治理平台与全部工具生态的<strong>地基</strong>。
+          </li>
+          <li>
+            <strong>生态策略 ──</strong>
+            以 Artifact 契约为<strong>唯一枢纽</strong>，所有工具（大屏、公文、预警、API、MCP）作为消费者接入，
+            严禁绕过 Runtime 与 ToolPolicy，以保证"每个对外数字都可追溯、可审计"成为产品不变量。
+          </li>
+          <li>
+            <strong>资源纪律 ──</strong>
+            ZXCode 维持引擎级维护即可，<strong>暂停其独立产品化投入</strong>；
+            坚持现有 plan/handoff 文档纪律，以对冲单人开发的连续性风险。
+          </li>
+        </ol>
+      </div>
+
+      <div class="footer">
+        <span>Source: 数据治理平台评估报告与拓展路线.md · DataForge AGENTS.md / DESIGN.md · ZXCode README.md</span>
+        <span>2026-06-13</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>
